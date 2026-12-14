@@ -1,0 +1,64 @@
+name: Docker
+
+on:
+  workflow_call:
+    inputs:
+      push:
+        description: Publicar la imagen en Docker Hub
+        type: boolean
+        default: false
+      ref:
+        description: Ref a construir (vacío = la del workflow que llama)
+        type: string
+        default: ""
+      version:
+        description: Tag de la imagen (solo si push es true)
+        type: string
+        default: ""
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login on Docker Hub
+        if: ${{ inputs.push }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Image tags
+        id: meta
+        if: ${{ inputs.push }}
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/app
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=${{ inputs.version }}
+
+      - name: Build (and push if requested)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./app
+          target: runtime
+          push: ${{ inputs.push }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

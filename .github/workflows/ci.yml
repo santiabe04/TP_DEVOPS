@@ -25,70 +25,27 @@ jobs:
           filters: |
             app:
               - 'app/**'
-              - '.github/workflows/ci.yml'
+              - '.github/workflows/**'
 
-  lint:
+  checks:
     needs: changes
     if: ${{ needs.changes.outputs.app == 'true' }}
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - run: npm ci
-      - run: npm run lint
+    uses: ./.github/workflows/_checks.yml
 
-  test:
+  docker:
     needs: changes
     if: ${{ needs.changes.outputs.app == 'true' }}
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - run: npm ci
-      - run: npm test
+    uses: ./.github/workflows/_docker.yml
+    with:
+      push: false
 
-  build:
-    needs: changes
-    if: ${{ needs.changes.outputs.app == 'true' }}
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - run: npm ci
-      - run: npm run build
-
-  docker-build:
-    needs: changes
-    if: ${{ needs.changes.outputs.app == 'true' }}
+  ci-gate:
+    needs: [checks, docker]
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: ./app
-          target: runtime
-          push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: All-green (or skipped by paths filter)
+        run: |
+          for r in "${{ needs.checks.result }}" "${{ needs.docker.result }}"; do
+            [ "$r" = "success" ] || [ "$r" = "skipped" ] || exit 1
+          done
