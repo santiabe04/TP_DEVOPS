@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/santiabe04/TP_DEVOPS/compare/v1.6.0...v1.7.0) (2026-12-14)
+
+
+### Features
+
+* forward JSON logs to Grafana via OTLP ([348fde2](https://github.com/santiabe04/TP_DEVOPS/commit/348fde27987d834a191d44129cee379428eb7180))
+
 ## [1.6.0](https://github.com/santiabe04/TP_DEVOPS/compare/v1.5.0...v1.6.0) (2026-10-21)
 
 
