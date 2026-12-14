@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/santiabe04/TP_DEVOPS/compare/v1.7.0...v1.8.0) (2026-12-14)
+
+
+### Features
+
+* add saturation metrics ([7f95470](https://github.com/santiabe04/TP_DEVOPS/commit/7f95470c3b64507eb7ff6df024c20427d2639874))
+
 ## [1.7.0](https://github.com/santiabe04/TP_DEVOPS/compare/v1.6.0...v1.7.0) (2026-12-14)
 
 
