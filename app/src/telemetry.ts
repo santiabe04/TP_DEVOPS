@@ -1,9 +1,10 @@
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
+import { BatchLogRecordProcessor } from "@opentelemetry/sdk-logs";
+import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 
 process.env.OTEL_TRACES_EXPORTER ??= "none";
-process.env.OTEL_LOGS_EXPORTER ??= "none";
 process.env.OTEL_SERVICE_NAME ??= "app";
 
 let sdk: NodeSDK | undefined;
@@ -17,6 +18,9 @@ export function startTelemetry(): void {
         exporter: new OTLPMetricExporter(),
         exportIntervalMillis: 15_000,
       }),
+    ],
+    logRecordProcessors: [
+      new BatchLogRecordProcessor({ exporter: new OTLPLogExporter() }),
     ],
   });
   sdk.start();
