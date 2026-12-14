@@ -3,6 +3,7 @@ import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import { BatchLogRecordProcessor } from "@opentelemetry/sdk-logs";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
+import { registerRuntimeMetrics } from "./runtimeMetrics";
 
 process.env.OTEL_TRACES_EXPORTER ??= "none";
 process.env.OTEL_SERVICE_NAME ??= "app";
@@ -24,6 +25,7 @@ export function startTelemetry(): void {
     ],
   });
   sdk.start();
+  registerRuntimeMetrics();
 }
 
 export async function stopTelemetry(): Promise<void> {
